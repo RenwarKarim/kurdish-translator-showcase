@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="440" viewBox="0 0 1280 440">
+<title>Kurdish Translator: a segment is pasted, translated into Kurdish (Sorani) and copied back</title>
+<foreignObject x="0" y="0" width="1280" height="440">
+<div xmlns="http://www.w3.org/1999/xhtml" class="root">
+<style>
+.root { position: relative; width: 1280px; height: 440px; overflow: hidden; background: #0d1117; border-radius: 20px;
+  font-family: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: #e6e9ef; }
+.blob { position: absolute; border-radius: 50%; background: #131c2e; }
+.b1 { width: 640px; height: 640px; right: -140px; top: -300px; }
+.b2 { width: 360px; height: 360px; left: -160px; bottom: -220px; }
+.intro { position: absolute; left: 64px; top: 70px; width: 560px; }
+.logo { display: flex; align-items: center; gap: 16px; }
+.mark { width: 64px; height: 64px; border-radius: 18px; background: #0b57d0; display: flex; align-items: center; justify-content: center; }
+h1 { margin: 0; font-size: 44px; line-height: 1.05; font-weight: 400; letter-spacing: -0.5px; }
+h1 b { font-weight: 700; }
+.tag { margin: 26px 0 0; font-size: 28px; white-space: nowrap; line-height: 1.2; font-weight: 700; letter-spacing: -0.6px; }
+.tag span { background: linear-gradient(100deg, #8ab4f8, #a8c7fa 45%, #c58af9); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sub { margin: 14px 0 0; font-size: 18px; line-height: 1.5; color: #b8beca; }
+.pills { display: flex; gap: 10px; margin-top: 26px; }
+.pill { height: 34px; padding: 0 15px; border-radius: 17px; display: inline-flex; align-items: center; font-size: 14.5px; font-weight: 600;
+  background: #171c26; color: #b8beca; border: 1px solid #283041; }
+.pill.on { background: #1f3460; color: #d3e3fd; border-color: #1f3460; }
+.stage { position: absolute; left: 640px; top: 52px; width: 580px; }
+.keys { display: flex; align-items: center; gap: 7px; height: 36px; margin: 0 0 12px 4px; font-size: 14px; color: #8a91a0; }
+kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 30px; padding: 0 9px; border-radius: 7px;
+  background: #222937; border: 1px solid #283041; border-bottom-width: 3px; font: 600 14px inherit; font-family: inherit; color: #b8beca;
+  animation: press 7s infinite; }
+.card { background: #171c26; border: 1px solid #283041; border-radius: 20px; overflow: hidden; box-shadow: 0 6px 0 #283041; }
+.bar { display: flex; height: 46px; border-bottom: 1px solid #283041; }
+.bar div { flex: 1; display: flex; align-items: center; padding: 0 20px; font-weight: 600; font-size: 15px; color: #8ab4f8; }
+.bar .sw { flex: 0 0 40px; justify-content: center; padding: 0; color: #8a91a0; font-size: 18px; }
+.panes { display: flex; height: 176px; }
+.pane { flex: 1; position: relative; padding: 18px 20px; }
+.tgt { background: #1a2232; border-left: 1px solid #283041; }
+.src { font-size: 19px; line-height: 1.45; animation: src 7s infinite; }
+.ph { position: absolute; left: 20px; top: 18px; font-size: 19px; color: #8a91a0; animation: ph 7s infinite; }
+.ku { direction: rtl; text-align: right; font: 23px/1.75 "Noto Naskh Arabic", "Segoe UI", Tahoma, "Geeza Pro", "Arabic Typesetting", sans-serif;
+  animation: reveal 7s infinite; }
+.prog { position: absolute; left: 0; top: 0; height: 3px; background: #8ab4f8; animation: prog 7s infinite; }
+.foot { position: absolute; left: 20px; right: 20px; bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+.copied { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 11px; border-radius: 13px; background: #133a20;
+  color: #6dd58c; font-weight: 600; font-size: 13px; animation: copied 7s infinite; }
+.copy { height: 32px; padding: 0 15px; border-radius: 16px; background: #1f3460; color: #d3e3fd; font-weight: 600; font-size: 13.5px;
+  display: inline-flex; align-items: center; }
+.toast { margin: 16px auto 0; width: max-content; height: 40px; padding: 0 18px; border-radius: 10px; background: #2d2f31; color: #f2f2f2;
+  display: flex; align-items: center; gap: 8px; font-size: 14px; animation: copied 7s infinite; }
+.toast b { color: #6dd58c; }
+@keyframes press { 0%, 4% { background: #222937; color: #b8beca; } 6%, 14% { background: #0b57d0; color: #fff; border-color: #0842a0; } 18%, 100% { background: #222937; color: #b8beca; } }
+@keyframes src { 0%, 9% { opacity: 0; } 12%, 92% { opacity: 1; } 98%, 100% { opacity: 0; } }
+@keyframes ph { 0%, 9% { opacity: 1; } 11%, 96% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes reveal { 0%, 16% { clip-path: inset(0 0 0 100%); opacity: 1; } 52% { clip-path: inset(0 0 0 0); opacity: 1; }
+  92% { clip-path: inset(0 0 0 0); opacity: 1; } 98%, 100% { clip-path: inset(0 0 0 0); opacity: 0; } }
+@keyframes prog { 0%, 12% { width: 0; opacity: 1; } 52% { width: 100%; opacity: 1; } 56%, 100% { width: 100%; opacity: 0; } }
+@keyframes copied { 0%, 55% { opacity: 0; transform: translateY(6px); } 59%, 92% { opacity: 1; transform: none; } 97%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } .ph { opacity: 0; } }
+</style>
+<div class="blob b1"></div><div class="blob b2"></div>
+<div class="intro">
+  <div class="logo">
+    <span class="mark"><svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 24 24"><path fill="#fff" d="M6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.6V16A2.5 2.5 0 0 1 4 13.5v-7A2.5 2.5 0 0 1 6.5 4z"/><path fill="none" stroke="#0b57d0" stroke-width="1.8" stroke-linecap="round" d="M9.5 8.6H16M12 11.6h4"/></svg></span>
+    <h1><b>Kurdish</b> Translator</h1>
+  </div>
+  <p class="tag">Kurdish translation at the <span>speed of paste.</span></p>
+  <p class="sub">English &#8596; Kurdish (Sorani) translation, OCR and transcription, built around the CAT-tool workflow of professional translators.</p>
+  <div class="pills"><span class="pill on">Translate</span><span class="pill">OCR</span><span class="pill">Transcribe</span><span class="pill">Team</span></div>
+</div>
+<div class="stage">
+  <div class="keys"><kbd>Ctrl</kbd><span>+</span><kbd>V</kbd><span>&#160;paste a segment from the CAT tool</span></div>
+  <div class="card">
+    <div class="bar"><div>English</div><div class="sw">&#8646;</div><div>Kurdish (Sorani)</div></div>
+    <div class="panes">
+      <div class="pane"><div class="ph">Paste a segment&#8230;</div><div class="src">Please bring your passport to your appointment.</div></div>
+      <div class="pane tgt"><div class="prog"></div><div class="ku">تکایە پاسپۆرتەکەت لەگەڵ خۆت بهێنە بۆ ژوانەکەت.</div>
+        <div class="foot"><span class="copied">&#10003; Copied</span><span class="copy">Copy</span></div></div>
+    </div>
+  </div>
+  <div class="toast"><b>&#10003;</b> Translation copied. Paste it in your CAT tool.</div>
+</div>
+</div>
+</foreignObject>
+</svg>

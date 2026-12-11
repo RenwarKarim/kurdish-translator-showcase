@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kurdish Translator — English ↔ Kurdish (Sorani) translation, OCR and transcription</title>
+<meta name="description" content="A desktop tool for professional translators: English ↔ Kurdish (Sorani) translation, OCR and transcription, built around the CAT-tool workflow.">
+<meta property="og:title" content="Kurdish Translator">
+<meta property="og:description" content="English ↔ Kurdish (Sorani) translation, OCR and transcription for professional translators.">
+<meta property="og:image" content="assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230b57d0'/%3E%3Cpath fill='%23fff' d='M6.5 5h11A2.5 2.5 0 0 1 20 7.5v6a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.6V16A2.5 2.5 0 0 1 4 13.5v-6A2.5 2.5 0 0 1 6.5 5z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f9fd; --bg-2: #eef3fc; --card: #ffffff; --line: #dde3ea; --line-2: #e8edf4;
+  --text: #1a1c1e; --text-2: #44474e; --text-3: #6f7480;
+  --primary: #0b57d0; --primary-2: #3d7ef0; --primary-soft: #d3e3fd; --primary-ink: #041e49;
+  --ok: #146c2e; --ok-soft: #c4eed0; --warn: #8c5000; --warn-soft: #ffdeae; --bad: #b3261e; --bad-soft: #f9dedc;
+  --paper: #fffdf7; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 12px 32px -8px rgba(16,24,40,.12);
+  --glow: radial-gradient(60% 60% at 50% 40%, rgba(61,126,240,.22), transparent 70%);
+  --ui: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --ku: "Noto Naskh Arabic", "Segoe UI", Tahoma, "Geeza Pro", sans-serif;
+  --mono: "Cascadia Code", "SF Mono", Consolas, monospace;
+}
+[data-theme="dark"] {
+  --bg: #0e1116; --bg-2: #131823; --card: #171c26; --line: #283041; --line-2: #222937;
+  --text: #e6e9ef; --text-2: #b8beca; --text-3: #8a91a0;
+  --primary: #8ab4f8; --primary-2: #a8c7fa; --primary-soft: #1f3460; --primary-ink: #d3e3fd;
+  --ok: #6dd58c; --ok-soft: #133a20; --warn: #ffb95c; --warn-soft: #3d2a08; --bad: #f2b8b5; --bad-soft: #4a1714;
+  --paper: #f4f1e8; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 16px 40px -12px rgba(0,0,0,.6);
+  --glow: radial-gradient(60% 60% at 50% 40%, rgba(138,180,248,.16), transparent 70%);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--ui); -webkit-font-smoothing: antialiased; transition: background .3s, color .3s; }
+a { color: var(--primary); text-decoration: none; }
+.wrap { width: min(1180px, 100% - 48px); margin: 0 auto; }
+.ku { font-family: var(--ku); direction: rtl; }
+kbd { display: inline-grid; place-items: center; min-width: 26px; height: 24px; padding: 0 7px; border-radius: 6px; background: var(--card);
+      border: 1px solid var(--line); border-bottom-width: 2px; font: 600 12px var(--ui); color: var(--text-2); }
+
+/* nav */
+nav.top { position: sticky; top: 0; z-index: 20; backdrop-filter: saturate(1.6) blur(14px); background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom: 1px solid var(--line-2); }
+nav.top .wrap { display: flex; align-items: center; gap: 28px; height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--text); }
+.brand .mark { width: 30px; height: 30px; border-radius: 9px; background: var(--primary); display: grid; place-items: center; }
+[data-theme="dark"] .brand .mark { background: #0b57d0; }
+.brand .mark svg { width: 20px; height: 20px; }
+.brand b { font-weight: 400; }
+nav.top .links { display: flex; gap: 22px; margin-left: 12px; }
+nav.top .links a { color: var(--text-2); font-size: 14.5px; font-weight: 500; }
+nav.top .links a:hover { color: var(--primary); }
+nav.top .right { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+.icon-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--text-2); display: grid; place-items: center; cursor: pointer; }
+.icon-btn svg { width: 18px; height: 18px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 22px; font-weight: 600; font-size: 15px; border: 1px solid transparent; cursor: pointer; transition: transform .15s, box-shadow .15s, background .15s; }
+.btn:hover { transform: translateY(-1px); }
+.btn.primary { background: #0b57d0; color: #fff; box-shadow: 0 8px 20px -8px rgba(11,87,208,.6); }
+.btn.ghost { background: var(--card); color: var(--text); border-color: var(--line); }
+.btn.small { height: 36px; padding: 0 16px; font-size: 14px; }
+.btn svg { width: 18px; height: 18px; }
+
+/* hero */
+.hero { position: relative; overflow: hidden; padding: 84px 0 72px; }
+.hero::before { content: ""; position: absolute; inset: -30% -10% auto 30%; height: 900px; background: var(--glow); pointer-events: none; }
+.grid-bg { position: absolute; inset: 0; background-image: linear-gradient(var(--line-2) 1px, transparent 1px), linear-gradient(90deg, var(--line-2) 1px, transparent 1px);
+           background-size: 44px 44px; mask-image: radial-gradient(70% 60% at 70% 30%, #000 20%, transparent 75%); opacity: .55; pointer-events: none; }
+.hero .wrap { position: relative; display: grid; grid-template-columns: 1.02fr 1fr; gap: 56px; align-items: center; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px 0 6px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); font-size: 13.5px; font-weight: 600; color: var(--text-2); }
+.eyebrow .dot { height: 22px; padding: 0 9px; border-radius: 11px; background: var(--primary-soft); color: var(--primary-ink); display: inline-flex; align-items: center; font-size: 12px; }
+h1 { font-size: clamp(40px, 5.4vw, 64px); line-height: 1.04; letter-spacing: -0.035em; margin: 22px 0 20px; font-weight: 800; }
+h1 .grad { background: linear-gradient(100deg, #0b57d0, #3d7ef0 45%, #7c4dff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+[data-theme="dark"] h1 .grad { background-image: linear-gradient(100deg, #8ab4f8, #a8c7fa 45%, #c58af9); }
+.lead { font-size: 19px; color: var(--text-2); max-width: 540px; margin: 0 0 30px; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.trust { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 34px; font-size: 14px; color: var(--text-3); }
+.trust span { display: inline-flex; align-items: center; gap: 7px; }
+.trust svg { width: 17px; height: 17px; color: var(--ok); }
+
+/* translator demo card */
+.demo { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); overflow: hidden; }
+.demo .bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line-2); }
+.demo .bar i { width: 11px; height: 11px; border-radius: 50%; background: var(--line); }
+.demo .bar .title { margin-left: 8px; font-size: 13px; color: var(--text-3); font-weight: 500; }
+.demo .bar .ready { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-2); padding: 3px 10px; border: 1px solid var(--line); border-radius: 12px; }
+.demo .bar .ready::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #1e8e3e; }
+.langbar { display: grid; grid-template-columns: 1fr 48px 1fr; height: 50px; border-bottom: 1px solid var(--line-2); }
+.langbar .l { display: flex; align-items: center; padding: 0 20px; font-weight: 600; font-size: 14.5px; color: var(--primary); }
+.langbar .l span:first-child { position: relative; height: 100%; display: flex; align-items: center; transition: opacity .2s; }
+.langbar .l span:first-child::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 2px; background: var(--primary); }
+.langbar .sw { display: grid; place-items: center; color: var(--text-3); transition: transform .5s; }
+.langbar .sw.flip { transform: rotate(180deg); }
+.langbar .auto { margin-left: 8px; font-size: 11px; font-weight: 600; color: var(--ok); background: var(--ok-soft); padding: 1px 8px; border-radius: 9px; opacity: 0; transition: opacity .3s; }
+.langbar .auto.on { opacity: 1; }
+.panes { display: grid; grid-template-columns: 1fr 1fr; min-height: 210px; }
+.pane { position: relative; padding: 18px 20px 54px; }
+.pane.tgt { background: color-mix(in srgb, var(--primary-soft) 22%, var(--card)); border-left: 1px solid var(--line-2); }
+.src-text { font-size: 19px; line-height: 1.5; min-height: 90px; }
+.src-text.ph, .tgt-text.ph { color: var(--text-3); }
+.tgt-text { font-size: 19px; line-height: 1.7; min-height: 90px; }
+.tgt-text.rtl { font-family: var(--ku); direction: rtl; text-align: right; font-size: 22px; }
+.tgt-text .w { opacity: 0; transition: opacity .18s; }
+.tgt-text .w.in { opacity: 1; }
+.progress { position: absolute; left: 0; top: 0; height: 3px; width: 0; background: linear-gradient(90deg, var(--primary), #7c4dff); transition: width .25s; }
+.pane .foot { position: absolute; left: 20px; right: 20px; bottom: 14px; display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; color: var(--text-3); }
+.copied { display: inline-flex; align-items: center; gap: 5px; color: var(--ok); font-weight: 600; opacity: 0; transition: opacity .25s; }
+.copied.on { opacity: 1; }
+.copybtn { height: 32px; padding: 0 14px; border-radius: 16px; background: var(--primary-soft); color: var(--primary-ink); font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; transition: box-shadow .3s; }
+.copybtn.pulse { box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 30%, transparent); }
+.demo .samples { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 14px 16px; border-top: 1px solid var(--line-2); font-size: 13px; color: var(--text-3); }
+.chip { height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid var(--line); background: var(--card); color: var(--text-2); font: 500 13px var(--ui); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: border-color .15s, background .15s; }
+.chip:hover { border-color: var(--primary); color: var(--primary); }
+.chip.ku { font-family: var(--ku); font-size: 14px; }
+.toast { position: absolute; left: 50%; bottom: 66px; transform: translate(-50%, 12px); height: 40px; padding: 0 18px; border-radius: 10px; background: #2d2f31; color: #f2f2f2; display: flex; align-items: center; gap: 8px; font-size: 13.5px; white-space: nowrap; opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+.toast b { color: #6dd58c; }
+.hint-under { margin-top: 14px; font-size: 13px; color: var(--text-3); text-align: center; }
+
+/* strip */
+.strip { border-block: 1px solid var(--line-2); background: var(--card); }
+.strip .wrap { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; padding: 22px 0; font-size: 14px; color: var(--text-3); }
+.strip .items { display: flex; gap: 12px; flex-wrap: wrap; }
+.strip .items span { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line-2); color: var(--text-2); font-weight: 600; font-size: 13.5px; }
+.strip .items svg { width: 17px; height: 17px; color: var(--primary); }
+
+/* sections */
+section.s { padding: 104px 0; position: relative; }
+section.s.alt { background: var(--bg-2); }
+.kicker { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--primary); }
+h2 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1.12; letter-spacing: -0.025em; margin: 12px 0 16px; font-weight: 800; }
+.sub { font-size: 18px; color: var(--text-2); max-width: 640px; margin: 0; }
+.head { margin-bottom: 52px; }
+.head.center { text-align: center; }
+.head.center .sub { margin: 0 auto; }
+.split { display: grid; grid-template-columns: 1fr 1.25fr; gap: 64px; align-items: center; }
+.split.rev { grid-template-columns: 1.25fr 1fr; }
+.split.rev .copy { order: 2; }
+.list { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 16px; }
+.list li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; }
+.list .ic { width: 34px; height: 34px; border-radius: 10px; background: var(--primary-soft); color: var(--primary-ink); display: grid; place-items: center; }
+.list .ic svg { width: 18px; height: 18px; }
+.list b { display: block; font-size: 15.5px; }
+.list span { font-size: 14.5px; color: var(--text-2); }
+
+/* before / after */
+.ba { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.ba .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 24px; box-shadow: var(--shadow); }
+.ba .tag { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 14px; font-size: 12.5px; font-weight: 700; }
+.ba .tag.bad { background: var(--bad-soft); color: var(--bad); }
+.ba .tag.good { background: var(--ok-soft); color: var(--ok); }
+.ba .seg { margin: 18px 0; padding: 18px; border-radius: 14px; background: var(--bg); border: 1px dashed var(--line); font: 21px/1.9 var(--ku); direction: rtl; text-align: right; min-height: 120px; }
+.ba .mark { background: color-mix(in srgb, var(--bad) 18%, transparent); color: var(--bad); border-radius: 5px; padding: 0 4px; font-family: var(--mono); font-size: 15px; direction: ltr; unicode-bidi: isolate; }
+.ba ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 9px; font-size: 14.5px; color: var(--text-2); }
+.ba li { display: flex; gap: 10px; align-items: flex-start; }
+.ba li::before { flex: none; content: ""; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; }
+.ba .bad-list li::before { background: var(--bad-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 8l8 8M16 8l-8 8' stroke='%23b3261e' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center/12px no-repeat; }
+.ba .good-list li::before { background: var(--ok-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23146c2e' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat; }
+
+/* demo frames (OCR, transcribe, team) */
+.frame { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); overflow: hidden; }
+.frame .fhead { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line-2); font-size: 13.5px; color: var(--text-2); font-weight: 600; }
+.frame .fhead .replay { margin-left: auto; height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid var(--line); background: var(--card); color: var(--text-2); font: 600 12.5px var(--ui); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.frame .fhead .replay svg { width: 14px; height: 14px; }
+.frame .fhead .pill { height: 24px; padding: 0 10px; border-radius: 12px; background: var(--primary-soft); color: var(--primary-ink); display: inline-flex; align-items: center; font-size: 12px; }
+
+/* OCR */
+.ocr { display: grid; grid-template-columns: 1fr 1fr; min-height: 420px; }
+.ocr .left { position: relative; padding: 28px; background: var(--bg); display: grid; place-items: center; overflow: hidden; }
+.paper { position: relative; width: 100%; max-width: 330px; aspect-ratio: 1 / 1.3; background: var(--paper); border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,.08), 0 14px 30px -10px rgba(0,0,0,.25);
+         padding: 26px 24px; transform: rotate(-2.2deg); color: #2b2620; overflow: hidden; }
+.paper::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,.018) 0 2px, transparent 2px 4px), radial-gradient(120% 80% at 0% 100%, rgba(120,90,30,.10), transparent 60%); pointer-events: none; }
+.paper .ph { font: 700 13px var(--ui); letter-spacing: .04em; text-transform: uppercase; color: #3c352b; border-bottom: 2px solid #3c352b; padding-bottom: 6px; margin-bottom: 10px; display: flex; justify-content: space-between; }
+.paper .pl { font: 13.5px/1.9 var(--ku); direction: rtl; text-align: right; filter: blur(.25px); position: relative; }
+.paper .pe { font: 11.5px/1.7 Georgia, serif; filter: blur(.2px); margin-top: 6px; }
+.paper table { width: 100%; border-collapse: collapse; margin-top: 10px; font: 11px Georgia, serif; }
+.paper td { border: 1px solid #8d8373; padding: 3px 6px; }
+.paper .sig { margin-top: 12px; font: italic 20px "Segoe Script", "Brush Script MT", cursive; color: #2a3f7a; }
+.paper .hl { position: absolute; inset: 0 -6px; background: rgba(61,126,240,.18); border-radius: 3px; opacity: 0; }
+.beam { position: absolute; left: 0; right: 0; height: 70px; top: -80px; background: linear-gradient(180deg, transparent, rgba(61,126,240,.28) 85%, rgba(61,126,240,.9) 100%); pointer-events: none; }
+.beam::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #3d7ef0; box-shadow: 0 0 18px 4px rgba(61,126,240,.7); }
+.ocr .right { padding: 22px 24px; border-left: 1px solid var(--line-2); display: flex; flex-direction: column; }
+.ocr .out { flex: 1; display: grid; align-content: start; gap: 6px; }
+.ocr .ol { font-size: 14.5px; line-height: 1.7; opacity: 0; transform: translateY(4px); }
+.ocr .ol.ku { font: 17px/1.8 var(--ku); }
+.ocr .ol.h { font-weight: 700; font-size: 14px; letter-spacing: .03em; }
+.ocr .ol.tag { color: var(--text-3); font-family: var(--mono); font-size: 13px; }
+.ocr .otable { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-size: 13.5px; }
+.ocr .otable div { padding: 5px 10px; border-bottom: 1px solid var(--line-2); }
+.ocr .otable div:nth-child(odd) { border-right: 1px solid var(--line-2); }
+.ocr .otable div:nth-last-child(-n+2) { border-bottom: 0; }
+.ocr .acts { display: flex; gap: 8px; margin-top: 14px; opacity: 0; transition: opacity .3s; }
+.ocr .acts span { height: 32px; padding: 0 14px; border-radius: 16px; border: 1px solid var(--line); font-size: 12.5px; font-weight: 600; color: var(--text-2); display: inline-flex; align-items: center; }
+.ocr .acts span.p { background: #0b57d0; border-color: #0b57d0; color: #fff; }
+.ocr .status { font-size: 12.5px; color: var(--text-3); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.ocr .status .bar2 { flex: 1; height: 4px; border-radius: 2px; background: var(--line-2); overflow: hidden; }
+.ocr .status .bar2 i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--primary), #7c4dff); }
+
+/* transcribe */
+.tr { padding: 18px 20px 22px; }
+.player { display: grid; grid-template-columns: 40px 1fr auto; gap: 14px; align-items: center; padding: 12px 14px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line-2); }
+.play { width: 40px; height: 40px; border-radius: 50%; background: #0b57d0; display: grid; place-items: center; }
+.play svg { width: 16px; height: 16px; fill: #fff; }
+.wave { position: relative; display: flex; align-items: center; gap: 2px; height: 44px; }
+.wave i { flex: 1; border-radius: 2px; background: var(--line); transition: background .1s; }
+.wave i.on { background: var(--primary); }
+.wave .head { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--text); border-radius: 1px; left: 0; }
+.clock { font: 600 13px var(--mono); color: var(--text-2); }
+.legend { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+.legend span { height: 28px; padding: 0 10px; border-radius: 8px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); color: var(--text-2); opacity: .35; transition: opacity .3s, border-color .3s; }
+.legend span.on { opacity: 1; }
+.legend b { font-family: var(--mono); font-size: 12px; padding: 1px 6px; border-radius: 5px; color: #fff; }
+.s1 { background: #0b57d0; } .s2 { background: #8430ce; } .s3 { background: #b06000; }
+.ttable { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.trow { display: grid; grid-template-columns: 92px 96px 1fr; gap: 0; border-bottom: 1px solid var(--line-2); font-size: 14px; opacity: 0; transform: translateY(6px); }
+.trow:last-child { border-bottom: 0; }
+.trow > div { padding: 8px 12px; }
+.trow .t { font: 12.5px var(--mono); color: var(--text-3); padding-top: 10px; }
+.trow .sp b { font-family: var(--mono); font-size: 11.5px; padding: 2px 6px; border-radius: 5px; color: #fff; }
+.trow.hdr { opacity: 1; transform: none; background: var(--bg); font-size: 12px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; }
+.trow .speech { position: relative; }
+.marker { display: inline-flex; height: 24px; padding: 0 8px; border-radius: 6px; background: var(--warn-soft); color: var(--warn); font: 600 12px var(--mono); align-items: center; }
+.trans { font-style: italic; color: var(--text); }
+.trans::before { content: "Translated"; font-style: normal; font-size: 11px; font-weight: 700; color: var(--ok); background: var(--ok-soft); padding: 1px 6px; border-radius: 5px; margin-right: 6px; }
+.docready { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); opacity: 0; transform: translateY(6px); }
+.docready .w { width: 34px; height: 34px; border-radius: 8px; background: #185abd; color: #fff; display: grid; place-items: center; font: 800 15px var(--ui); }
+.docready b { display: block; font-size: 14px; }
+.docready span { font-size: 12.5px; color: var(--text-3); }
+
+/* team */
+.team { position: relative; height: 420px; }
+.team svg.links { position: absolute; inset: 0; width: 100%; height: 100%; }
+.team svg.links path { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 5 6; }
+.node { position: absolute; transform: translate(-50%, -50%); width: 150px; padding: 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); text-align: center; box-shadow: var(--shadow); font-size: 13px; color: var(--text-2); transition: border-color .3s, box-shadow .3s; }
+.node .pc { width: 40px; height: 40px; margin: 0 auto 6px; border-radius: 11px; background: var(--bg); display: grid; place-items: center; color: var(--text-2); }
+.node .pc svg { width: 22px; height: 22px; }
+.node b { display: block; color: var(--text); font-size: 13.5px; }
+.node .ok { position: absolute; top: -9px; right: -9px; width: 24px; height: 24px; border-radius: 50%; background: #1e8e3e; display: grid; place-items: center; opacity: 0; transform: scale(.5); transition: opacity .3s, transform .3s; }
+.node .ok svg { width: 13px; height: 13px; }
+.node.hub { width: 190px; background: #0b57d0; border-color: #0b57d0; color: #d3e3fd; }
+.node.hub b { color: #fff; }
+.node.hub .pc { background: rgba(255,255,255,.15); color: #fff; }
+.node.glow { box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 22%, transparent), var(--shadow); }
+.rule { position: absolute; transform: translate(-50%, -50%); height: 34px; padding: 0 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--primary); color: var(--text); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; box-shadow: var(--shadow); opacity: 0; }
+.rule .k { font-family: var(--ku); font-weight: 400; font-size: 15px; }
+
+/* features grid */
+.fgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.fcard { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 26px; transition: transform .2s, box-shadow .2s, border-color .2s; }
+.fcard:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--primary) 40%, var(--line)); }
+.fcard .ic { width: 44px; height: 44px; border-radius: 13px; background: var(--primary-soft); color: var(--primary-ink); display: grid; place-items: center; margin-bottom: 16px; }
+.fcard .ic svg { width: 22px; height: 22px; }
+.fcard h3 { margin: 0 0 6px; font-size: 17.5px; letter-spacing: -.01em; }
+.fcard p { margin: 0; font-size: 14.5px; color: var(--text-2); }
+
+/* reliability */
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; position: relative; margin-top: 8px; }
+.flow::before { content: ""; position: absolute; left: 12%; right: 12%; top: 28px; height: 2px; background: linear-gradient(90deg, var(--primary), #7c4dff); opacity: .35; }
+.step { text-align: center; padding: 0 14px; position: relative; }
+.step .n { width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 50%; background: var(--card); border: 2px solid var(--primary); display: grid; place-items: center; color: var(--primary); position: relative; z-index: 1; }
+.step .n svg { width: 24px; height: 24px; }
+.step b { display: block; font-size: 15.5px; margin-bottom: 4px; }
+.step span { font-size: 14px; color: var(--text-2); }
+
+/* privacy */
+.priv { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
+.shield { position: relative; aspect-ratio: 1.25; border-radius: 28px; background: linear-gradient(145deg, #0b57d0, #3b2db8); color: #fff; padding: 36px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+.shield::before { content: ""; position: absolute; width: 380px; height: 380px; right: -110px; top: -140px; border-radius: 50%; border: 60px solid rgba(255,255,255,.08); }
+.shield svg.big { position: absolute; right: 36px; top: 36px; width: 92px; height: 92px; opacity: .95; }
+.shield h3 { font-size: 28px; line-height: 1.15; margin: 0 0 10px; letter-spacing: -.02em; }
+.shield p { margin: 0; color: #d3e3fd; font-size: 15.5px; }
+
+/* footer */
+footer { border-top: 1px solid var(--line-2); padding: 44px 0 56px; color: var(--text-3); font-size: 14px; }
+footer .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; align-items: center; }
+.cta-band { margin: 0 auto; text-align: center; padding: 88px 24px; border-radius: 32px; background: radial-gradient(80% 120% at 50% 0%, #1d4fb8, #0a2a6b); color: #fff; position: relative; overflow: hidden; }
+.cta-band h2 { color: #fff; margin-top: 0; }
+.cta-band p { color: #c6d6f7; font-size: 18px; margin: 0 auto 28px; max-width: 560px; }
+.cta-band .btn.ghost { background: rgba(255,255,255,.08); color: #fff; border-color: rgba(255,255,255,.25); }
+
+/* reveal on scroll */
+.rv { opacity: 0; transform: translateY(18px); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
+.rv.in { opacity: 1; transform: none; }
+
+/* capture mode: one demo alone, for the README GIFs */
+body.capture { background: var(--bg); }
+body.capture > *:not(#captureStage) { display: none !important; }
+#captureStage { display: none; }
+body.capture { margin: 0; }
+body.capture #captureStage { display: block; padding: 28px; width: 1156px; }
+body.capture .frame { box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 8px 24px -8px rgba(16,24,40,.14); }
+
+@media (max-width: 960px) {
+  .hero .wrap, .split, .split.rev, .priv, .ba { grid-template-columns: 1fr; }
+  .split.rev .copy { order: 0; }
+  nav.top .links { display: none; }
+  .fgrid { grid-template-columns: 1fr 1fr; }
+  .flow { grid-template-columns: 1fr 1fr; row-gap: 28px; }
+  .flow::before { display: none; }
+  .ocr { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) { .fgrid { grid-template-columns: 1fr; } .panes { grid-template-columns: 1fr; } .pane.tgt { border-left: 0; border-top: 1px solid var(--line-2); } }
+@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6L13 3z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-rtl" viewBox="0 0 24 24"><path d="M20 6H9M20 11H12M20 16H9M7 13l-3 3 3 3M4 16h6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5v-15zM5 19.5A1.5 1.5 0 0 0 6.5 21H19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9 7.5h6M9 11h4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-rows" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="4" cy="6" r=".5"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5zM14 3v5h5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M8 9h8M8 12h8M8 15h5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="8" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="16.5" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M3 19c.6-3 2.6-5 5-5s4.4 2 5 5M13.5 19c.4-2.3 1.6-3.8 3-3.8s2.6 1.5 3 3.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.4-3 8.2-7 9.5-4-1.3-7-5.1-7-9.5V6l7-3z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9 12l2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.5M4 4v3.5h3.5M4 13a8 8 0 0 0 14.5 4.5M20 20v-3.5h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-test" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 14h9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-stream" viewBox="0 0 24 24"><path d="M4 7h10M4 12h14M4 17h7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="18" cy="7" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-pc" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.2 4.5 4.5 0 0 0 7 18z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-busy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.2" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="18" cy="6" r="2.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8 18h6.5a3.5 3.5 0 0 0 0-7h-5a3.5 3.5 0 0 1 0-7H16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.6V16A2.5 2.5 0 0 1 4 13.5v-7A2.5 2.5 0 0 1 6.5 4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5L8 5.5z"/></symbol>
+  <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+</svg>
+
+<nav class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><span class="mark"><svg viewBox="0 0 24 24"><path fill="#fff" d="M6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.6V16A2.5 2.5 0 0 1 4 13.5v-7A2.5 2.5 0 0 1 6.5 4z"/><path fill="none" stroke="#0b57d0" stroke-width="1.8" stroke-linecap="round" d="M9.5 8.6H16M12 11.6h4"/></svg></span>Kurdish&nbsp;<b>Translator</b></a>
+    <div class="links"><a href="#translate">Translate</a><a href="#ocr">OCR</a><a href="#transcribe">Transcribe</a><a href="#team">Team</a><a href="#privacy">Privacy</a></div>
+    <div class="right">
+      <button class="icon-btn" id="theme" title="Dark or light" aria-label="Switch between dark and light"><svg><use href="#i-moon"/></svg></button>
+      <a class="btn ghost small" href="https://github.com/RenwarKarim/kurdish-translator-showcase"><svg><use href="#i-gh"/></svg>GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="grid-bg"></div>
+  <div class="wrap">
+    <div>
+      <span class="eyebrow"><span class="dot">v<!-- version -->1.6 (10 December 2026)<!-- /version --></span>In daily use by a translation team</span>
+      <h1>Kurdish translation at the <span class="grad">speed of paste.</span></h1>
+      <p class="lead">A desktop tool for English ↔ Kurdish (Sorani) translation, OCR and transcription — built around the way professional translators already work.</p>
+      <div class="cta">
+        <a class="btn primary" href="#translate">See how it works</a>
+        <a class="btn ghost" href="https://github.com/RenwarKarim/kurdish-translator-showcase"><svg><use href="#i-gh"/></svg>View on GitHub</a>
+      </div>
+      <div class="trust">
+        <span><svg><use href="#i-check"/></svg>Right-to-left safe</span>
+        <span><svg><use href="#i-check"/></svg>Runs on your own PC</span>
+        <span><svg><use href="#i-check"/></svg>Updates itself</span>
+      </div>
+    </div>
+    <div>
+      <div class="demo" id="liveDemo">
+        <div class="bar"><i></i><i></i><i></i><span class="title">Kurdish Translator</span><span class="ready">Ready</span></div>
+        <div class="langbar">
+          <div class="l"><span id="dSrcLang">English</span><span class="auto" id="dAuto">detected</span></div>
+          <div class="sw" id="dSwap"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M7 7h12l-3-3M17 17H5l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="l"><span id="dTgtLang">Kurdish (Sorani)</span></div>
+        </div>
+        <div class="panes">
+          <div class="pane"><div class="src-text ph" id="dSrc">Press Ctrl + V, or pick a sample below…</div></div>
+          <div class="pane tgt">
+            <div class="progress" id="dProg"></div>
+            <div class="tgt-text ph" id="dTgt">Translation</div>
+            <div class="foot"><span class="copied" id="dCopied"><svg width="14" height="14"><use href="#i-check"/></svg>Copied</span><span class="copybtn" id="dCopyBtn"><svg width="14" height="14" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2"/></svg>Copy</span></div>
+          </div>
+        </div>
+        <div class="samples"><span>Try a sample:</span>
+          <button class="chip" data-s="0">Passport reminder</button>
+          <button class="chip" data-s="1">Opening hours</button>
+          <button class="chip ku" data-s="2">بەخێربێن</button>
+        </div>
+        <div class="toast" id="dToast"><b>✓</b> Translation copied. Paste it in your CAT tool.</div>
+      </div>
+      <div class="hint-under">An interactive simulation with made-up samples. <kbd>Ctrl</kbd> + <kbd>V</kbd> works here too.</div>
+    </div>
+  </div>
+</header>
+
+<div class="strip">
+  <div class="wrap">
+    <span>Fits the tools the team already uses</span>
+    <div class="items">
+      <span><svg><use href="#i-rows"/></svg>CAT tools</span>
+      <span><svg><use href="#i-file"/></svg>Word</span>
+      <span><svg><use href="#i-file"/></svg>PDF</span>
+      <span><svg><use href="#i-book"/></svg>Translation memory</span>
+      <span><svg><use href="#i-mic"/></svg>Audio &amp; video</span>
+      <span><svg><use href="#i-scan"/></svg>Photos &amp; scans</span>
+    </div>
+  </div>
+</div>
+
+<section class="s" id="translate">
+  <div class="wrap">
+    <div class="head center rv">
+      <div class="kicker">The problem</div>
+      <h2>Right-to-left text breaks in ordinary tools.</h2>
+      <p class="sub">Every stray mark is a fix by hand, and a quality-check warning in the CAT tool. Kurdish Translator hands back a segment that is ready to paste.</p>
+    </div>
+    <div class="ba rv">
+      <div class="card">
+        <span class="tag bad">General-purpose tool</span>
+        <div class="seg"><span class="mark">"</span>تکایە پاسپۆرتەکەت لەگەڵ خۆت بهێنە<span class="mark">␣␣</span>بۆ ژوانەکەت.<span class="mark">"</span><span class="mark">↵</span></div>
+        <ul class="bad-list"><li>Extra quotation marks around the segment</li><li>Double spaces and a trailing line break</li><li>Direction marks lost, so punctuation jumps sides</li><li>Wording that ignores the team's glossary</li></ul>
+      </div>
+      <div class="card">
+        <span class="tag good">Kurdish Translator</span>
+        <div class="seg">تکایە پاسپۆرتەکەت لەگەڵ خۆت بهێنە بۆ ژوانەکەت.</div>
+        <ul class="good-list"><li>Clean text, copied for you</li><li>Direction marks kept where they belong</li><li>The team's terms and house style applied</li><li>Passes the CAT tool's quality checks</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s alt">
+  <div class="wrap split">
+    <div class="copy rv">
+      <div class="kicker">Translate</div>
+      <h2>One paste in. One paste out.</h2>
+      <p class="sub">Copy a segment in the CAT tool and press Ctrl + V. The translation streams in and lands on the clipboard, ready to paste back.</p>
+      <ul class="list">
+        <li><span class="ic"><svg><use href="#i-route"/></svg></span><div><b>Direction detected by itself</b><span>English goes to Kurdish, Kurdish goes to English. No menus.</span></div></li>
+        <li><span class="ic"><svg><use href="#i-rows"/></svg></span><div><b>Many segments at once</b><span>Numbered rows, Copy next with Enter, and a translation memory file at the end.</span></div></li>
+        <li><span class="ic"><svg><use href="#i-file"/></svg></span><div><b>Whole texts and PDFs</b><span>Text and PDF views, with a result you can edit before you copy it.</span></div></li>
+        <li><span class="ic"><svg><use href="#i-msg"/></svg></span><div><b>Discuss a translation</b><span>Ask about a choice, correct it, and teach the tool your terms.</span></div></li>
+      </ul>
+    </div>
+    <div class="rv"><img src="assets/translate-rows.png" alt="Several segments translated in numbered rows" style="width:100%; border-radius:18px; border:1px solid var(--line); box-shadow: var(--shadow)"></div>
+  </div>
+</section>
+
+<section class="s" id="ocr">
+  <div class="wrap split rev">
+    <div class="copy rv">
+      <div class="kicker">OCR</div>
+      <h2>From a photo to text you can trust.</h2>
+      <p class="sub">Photos, screenshots and scanned PDFs become clean, editable text — in Kurdish, English and Arabic script.</p>
+      <ul class="list">
+        <li><span class="ic"><svg><use href="#i-scan"/></svg></span><div><b>Exactly as written</b><span>No silent corrections. Signatures, stamps and unreadable parts are marked.</span></div></li>
+        <li><span class="ic"><svg><use href="#i-rtl"/></svg></span><div><b>Layout kept</b><span>Tables and right-to-left lines come out the way they look on the page.</span></div></li>
+        <li><span class="ic"><svg><use href="#i-file"/></svg></span><div><b>Ready for the next step</b><span>Copy it, save it as text or Word, or send it straight to Translate.</span></div></li>
+      </ul>
+    </div>
+    <div class="rv" data-demo-host="ocr"></div>
+  </div>
+</section>
+
+<section class="s alt" id="transcribe">
+  <div class="wrap split">
+    <div class="copy rv">
+      <div class="kicker">Transcribe</div>
+      <h2>Recordings in two languages, one finished transcript.</h2>
+      <p class="sub">Interviews that switch between English and Kurdish become a transcript in the client's own Word template.</p>
+      <ul class="list">
+        <li><span class="ic"><svg><use href="#i-users"/></svg></span><div><b>Speakers found by themselves</b><span>Labelled in order, with a short note on who each person is.</span></div></li>
+        <li><span class="ic"><svg><use href="#i-route"/></svg></span><div><b>Kurdish translated in place</b><span>In the team's house style, next to the English it belongs with.</span></div></li>
+        <li><span class="ic"><svg><use href="#i-file"/></svg></span><div><b>The client's own template</b><span>Rows, formats and header filled in — the file is ready for review.</span></div></li>
+      </ul>
+    </div>
+    <div class="rv" data-demo-host="transcribe"></div>
+  </div>
+</section>
+
+<section class="s" id="team">
+  <div class="wrap split rev">
+    <div class="copy rv">
+      <div class="kicker">Team</div>
+      <h2>Teach it once. Every translator benefits.</h2>
+      <p class="sub">A correction that one translator saves becomes a shared rule, and every PC in the team picks it up by itself.</p>
+      <ul class="list">
+        <li><span class="ic"><svg><use href="#i-book"/></svg></span><div><b>Shared glossary and style</b><span>The same terms and conventions on every PC.</span></div></li>
+        <li><span class="ic"><svg><use href="#i-refresh"/></svg></span><div><b>Updates arrive by themselves</b><span>One-click setup, automatic updates, and a safe way back.</span></div></li>
+        <li><span class="ic"><svg><use href="#i-pc"/></svg></span><div><b>Works offline-first</b><span>A rule saved without a connection waits and goes up later.</span></div></li>
+      </ul>
+    </div>
+    <div class="rv" data-demo-host="team"></div>
+  </div>
+</section>
+
+<section class="s alt">
+  <div class="wrap">
+    <div class="head center rv">
+      <div class="kicker">Reliability</div>
+      <h2>Keeps working when the AI is busy.</h2>
+      <p class="sub">Deadlines do not wait for a busy service. The tool keeps the job moving and tells the translator what happened, in plain words.</p>
+    </div>
+    <div class="flow rv">
+      <div class="step"><div class="n"><svg><use href="#i-bolt"/></svg></div><b>Preferred first</b><span>The chosen model always gets the first try.</span></div>
+      <div class="step"><div class="n"><svg><use href="#i-busy"/></svg></div><b>Busy or slow?</b><span>Noticed in seconds, not minutes.</span></div>
+      <div class="step"><div class="n"><svg><use href="#i-route"/></svg></div><b>Automatic fallback</b><span>Another model finishes that segment.</span></div>
+      <div class="step"><div class="n"><svg><use href="#i-msg"/></svg></div><b>Clear message</b><span>The result says which model answered, and why.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="engineering">
+  <div class="wrap">
+    <div class="head rv">
+      <div class="kicker">Engineering</div>
+      <h2>Small, fast and carefully tested.</h2>
+      <p class="sub">Built and maintained like a product, not a script.</p>
+    </div>
+    <div class="fgrid">
+      <div class="fcard rv"><div class="ic"><svg><use href="#i-stream"/></svg></div><h3>Streaming</h3><p>Translations appear while the model writes them.</p></div>
+      <div class="fcard rv"><div class="ic"><svg><use href="#i-rtl"/></svg></div><h3>Right-to-left safe</h3><p>Kurdish text and its direction marks stay correct from paste to copy.</p></div>
+      <div class="fcard rv"><div class="ic"><svg><use href="#i-test"/></svg></div><h3>Tested before each release</h3><p>An automated suite with a simulated AI service runs before every version.</p></div>
+      <div class="fcard rv"><div class="ic"><svg><use href="#i-refresh"/></svg></div><h3>One-command releases</h3><p>Test, version and ship to the whole team in one step — this page included.</p></div>
+      <div class="fcard rv"><div class="ic"><svg><use href="#i-bolt"/></svg></div><h3>Lightweight</h3><p>A small local app with a fast, simple interface. No heavy frameworks.</p></div>
+      <div class="fcard rv"><div class="ic"><svg><use href="#i-shield"/></svg></div><h3>Safe updates</h3><p>Each update keeps a backup, so a version can always be rolled back.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s alt" id="privacy">
+  <div class="wrap priv">
+    <div class="shield rv">
+      <svg class="big"><use href="#i-shield"/></svg>
+      <h3>Client material stays with the team.</h3>
+      <p>The tool runs on each translator's own PC. There is no server of its own in the cloud.</p>
+    </div>
+    <div class="rv">
+      <div class="kicker">Data and privacy</div>
+      <h2>Private by design.</h2>
+      <ul class="list">
+        <li><span class="ic"><svg><use href="#i-pc"/></svg></span><div><b>Local first</b><span>The app, the rules and the keys stay on the translator's PC.</span></div></li>
+        <li><span class="ic"><svg><use href="#i-cloud"/></svg></span><div><b>One trusted AI service</b><span>Text, images and audio go only to the Google Gemini API, under Google's UK data terms: Google does not use them to improve its products.</span></div></li>
+        <li><span class="ic"><svg><use href="#i-shield"/></svg></span><div><b>Private source</b><span>The code and the prompts are private. Everything on this page uses made-up samples.</span></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="s">
+  <div class="wrap">
+    <div class="cta-band rv">
+      <h2>Built for translators, around the way they work.</h2>
+      <p>Designed and built by RenwarKarim with AI pair programming. The source is private; this page shows what it does.</p>
+      <div class="cta" style="justify-content:center">
+        <a class="btn primary" style="background:#fff; color:#0b57d0" href="https://github.com/RenwarKarim/kurdish-translator-showcase"><svg><use href="#i-gh"/></svg>View the showcase on GitHub</a>
+        <a class="btn ghost" href="#">Back to the top</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Kurdish Translator · version <!-- version -->1.6 (10 December 2026)<!-- /version --></span>
+    <span>All texts on this page are made-up samples.</span>
+  </div>
+</footer>
+
+<div id="captureStage"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => 1 - Math.pow(1 - clamp(x), 3);
+const params = new URLSearchParams(location.search);
+
+/* theme */
+const stored = localStorage.getItem('kt-theme');
+const startDark = params.get('theme') === 'dark' || (!params.get('theme') && (stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches));
+function setTheme(dark) {
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  $('theme').innerHTML = `<svg><use href="#i-${dark ? 'sun' : 'moon'}"/></svg>`;
+}
+setTheme(startDark);
+$('theme').onclick = () => { const d = document.documentElement.dataset.theme !== 'dark'; setTheme(d); localStorage.setItem('kt-theme', d ? 'dark' : 'light'); };
+
+/* hero: the live translator (a simulation with made-up samples) */
+const SAMPLES = [
+  { src: 'Please bring your passport to your appointment.', tgt: 'تکایە پاسپۆرتەکەت لەگەڵ خۆت بهێنە بۆ ژوانەکەت.', ku: false },
+  { src: 'Our office is open from Monday to Friday.', tgt: 'نووسینگەکەمان لە دووشەممەوە تا هەینی کراوەیە.', ku: false },
+  { src: 'بەخێربێن بۆ سەنتەری کۆمەڵگە.', tgt: 'Welcome to the community centre.', ku: true },
+];
+let run = 0, next = 0;
+async function translate(i) {
+  const me = ++run, s = SAMPLES[i];
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const src = $('dSrc'), tgt = $('dTgt');
+  $('dToast').classList.remove('on'); $('dCopied').classList.remove('on'); $('dCopyBtn').classList.remove('pulse');
+  $('dAuto').classList.toggle('on', true);
+  $('dSrcLang').textContent = s.ku ? 'Kurdish (Sorani)' : 'English';
+  $('dTgtLang').textContent = s.ku ? 'English' : 'Kurdish (Sorani)';
+  $('dSwap').classList.toggle('flip', s.ku);
+  src.className = 'src-text' + (s.ku ? ' ku' : ''); src.style.textAlign = s.ku ? 'right' : ''; src.style.fontSize = s.ku ? '22px' : '';
+  src.textContent = s.src;
+  tgt.className = 'tgt-text' + (s.ku ? '' : ' rtl');
+  const words = s.tgt.split(' ');
+  tgt.innerHTML = words.map(w => `<span class="w">${w}</span>`).join(' ');
+  $('dProg').style.width = '25%';
+  await wait(420); if (me !== run) return;
+  const spans = [...tgt.children];
+  for (let k = 0; k < spans.length; k++) {
+    spans[k].classList.add('in');
+    $('dProg').style.width = `${25 + 75 * (k + 1) / spans.length}%`;
+    await wait(95); if (me !== run) return;
+  }
+  await wait(180); if (me !== run) return;
+  $('dProg').style.width = '0';
+  $('dCopied').classList.add('on'); $('dCopyBtn').classList.add('pulse'); $('dToast').classList.add('on');
+  await wait(2600); if (me !== run) return;
+  $('dToast').classList.remove('on'); $('dCopyBtn').classList.remove('pulse');
+}
+document.querySelectorAll('.samples .chip').forEach(b => b.onclick = () => { next = (+b.dataset.s + 1) % SAMPLES.length; translate(+b.dataset.s); });
+document.addEventListener('paste', e => { e.preventDefault(); translate(next); next = (next + 1) % SAMPLES.length; });
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v' && !navigator.clipboard) { translate(next); next = (next + 1) % SAMPLES.length; } });
+
+/* timeline demos: render(t) draws the state at time t (seconds), so the README GIFs can be made frame by frame */
+const DEMOS = {};
+function frame(title, pill, body) {
+  return `<div class="frame"><div class="fhead">${title}<span class="pill">${pill}</span><button class="replay"><svg><use href="#i-replay"/></svg>Replay</button></div>${body}</div>`;
+}
+
+DEMOS.ocr = {
+  duration: 8.5,
+  html: frame('OCR', 'notice.jpg', `
+    <div class="ocr">
+      <div class="left">
+        <div class="paper">
+          <div class="ph"><span>Community Centre</span><span>Notice</span></div>
+          <div class="pl"><span class="hl"></span>بەخێربێن بۆ سەنتەری کۆمەڵگە.</div>
+          <div class="pl"><span class="hl"></span>نووسینگەکەمان لە دووشەممەوە تا هەینی کراوەیە.</div>
+          <div class="pl"><span class="hl"></span>تکایە پاسپۆرتەکەت لەگەڵ خۆت بهێنە بۆ ژوانەکەت.</div>
+          <div class="pe" style="position:relative"><span class="hl"></span>If you need an interpreter, please tell us.</div>
+          <table style="position:relative"><tr><td>Monday – Friday</td><td>9:00 – 17:00</td></tr><tr><td>Saturday</td><td>10:00 – 13:00</td></tr></table>
+          <div class="sig">A. Karim</div>
+          <div class="beam"></div>
+        </div>
+      </div>
+      <div class="right">
+        <div class="status"><span id="ocrStat">Reading…</span><span class="bar2"><i></i></span></div>
+        <div class="out">
+          <div class="ol h">COMMUNITY CENTRE — NOTICE</div>
+          <div class="ol ku">بەخێربێن بۆ سەنتەری کۆمەڵگە.</div>
+          <div class="ol ku">نووسینگەکەمان لە دووشەممەوە تا هەینی کراوەیە.</div>
+          <div class="ol ku">تکایە پاسپۆرتەکەت لەگەڵ خۆت بهێنە بۆ ژوانەکەت.</div>
+          <div class="ol">If you need an interpreter, please tell us.</div>
+          <div class="ol"><div class="otable"><div>Monday – Friday</div><div>9:00 – 17:00</div><div>Saturday</div><div>10:00 – 13:00</div></div></div>
+          <div class="ol tag">[signature]</div>
+        </div>
+        <div class="acts"><span>Download Word</span><span>Translate</span><span class="p">✓ Copy all</span></div>
+      </div>
+    </div>`),
+  render(t, el) {
+    const paper = el.querySelector('.paper'), beam = el.querySelector('.beam');
+    const scan = clamp((t - 0.5) / 2.6);
+    beam.style.top = scan <= 0 || scan >= 1 ? '-80px' : `calc(${scan * 100}% - 70px)`;
+    const H = paper.clientHeight || 400;
+    el.querySelectorAll('.paper .hl').forEach(h => {
+      const y = (h.parentElement.offsetTop + h.parentElement.offsetHeight / 2) / H;
+      h.style.opacity = scan > y ? (t < 3.3 ? 1 : clamp(1 - (t - 3.3) / 0.6)) : 0;
+    });
+    const lines = el.querySelectorAll('.ol');
+    lines.forEach((l, i) => {
+      const p = ease((t - 3.2 - i * 0.42) / 0.45);
+      l.style.opacity = p; l.style.transform = `translateY(${(1 - p) * 6}px)`;
+    });
+    const prog = clamp((t - 0.5) / 5.6);
+    el.querySelector('.status i').style.width = `${prog * 100}%`;
+    el.querySelector('#ocrStat').textContent = prog >= 1 ? '1 page · checked' : 'Reading…';
+    el.querySelector('.acts').style.opacity = clamp((t - 6.4) / 0.4);
+  },
+};
+
+const ROWS = [
+  { at: 0.4, time: '00:00:00', s: 1, text: 'Good morning thank you for coming in today' },
+  { at: 1.3, time: '00:00:04', s: 2, ku: '00:00:04', text: 'Good morning she says thank you for coming in today' },
+  { at: 2.2, time: '00:00:09', s: 3, ku: '00:00:09', text: 'Thank you I am happy to start' },
+  { at: 3.1, time: '00:00:13', s: 2, text: 'He says thank you and he is happy to start' },
+  { at: 4.0, time: '00:00:18', s: 1, text: 'Okay erm can you tell me your full name please' },
+  { at: 4.9, time: '00:00:23', s: 2, ku: '00:00:24', pre: 'She is asking ', text: 'what is your full name' },
+];
+const SPEAKERS = [[1, 'advice worker, female'], [2, 'interpreter, male'], [3, 'client, male']];
+DEMOS.transcribe = {
+  duration: 9,
+  html: frame('Transcribe', 'interview.mp4', `
+    <div class="tr">
+      <div class="player"><span class="play"><svg><use href="#i-play"/></svg></span><div class="wave"><span class="head"></span></div><span class="clock">00:00:00</span></div>
+      <div class="legend">${SPEAKERS.map(([n, who]) => `<span data-s="${n}"><b class="s${n}">S${n}</b>${who}</span>`).join('')}</div>
+      <div class="ttable">
+        <div class="trow hdr"><div>Time</div><div>Speaker</div><div>Speech</div></div>
+        ${ROWS.map(r => `<div class="trow"><div class="t">${r.time}</div><div class="sp"><b class="s${r.s}">S${r.s}</b></div><div class="speech">${r.ku
+          ? `${r.pre || ''}<span class="marker">[Kurdish ${r.ku}]</span><span class="trans" hidden>${r.text}</span>` : r.text}</div></div>`).join('')}
+      </div>
+      <div class="docready"><span class="w">W</span><div><b>interview.docx</b><span>The client's template, filled: header, speakers and rows</span></div></div>
+    </div>`),
+  setup(el) {
+    const wave = el.querySelector('.wave');
+    const h = [.35,.6,.8,.5,.9,.7,.4,.55,.85,.6,.3,.5,.75,.95,.6,.45,.7,.5,.3,.65,.85,.55,.4,.75,.9,.6,.35,.5,.8,.65,.45,.7,.55,.3,.6,.85,.7,.4,.55,.75,.5,.35,.65,.9,.6,.45,.7,.5,.4,.6,.8,.55,.35,.5,.7,.6,.4,.3,.5,.45];
+    wave.insertAdjacentHTML('afterbegin', h.map(x => `<i style="height:${Math.round(x * 100)}%"></i>`).join(''));
+  },
+  render(t, el) {
+    const p = clamp(t / 6.2);
+    const bars = el.querySelectorAll('.wave i');
+    bars.forEach((b, i) => b.classList.toggle('on', i / bars.length < p));
+    el.querySelector('.wave .head').style.left = `${p * 100}%`;
+    const secs = Math.floor(p * 27);
+    el.querySelector('.clock').textContent = `00:00:${String(secs).padStart(2, '0')}`;
+    const rows = el.querySelectorAll('.trow:not(.hdr)');
+    const seen = new Set();
+    ROWS.forEach((r, i) => {
+      const k = ease((t - r.at) / 0.4);
+      rows[i].style.opacity = k; rows[i].style.transform = `translateY(${(1 - k) * 6}px)`;
+      if (t >= r.at) seen.add(r.s);
+      if (r.ku) {
+        const done = t >= r.at + 1.6 + (i === 5 ? 0 : 0);
+        rows[i].querySelector('.marker').hidden = done;
+        rows[i].querySelector('.trans').hidden = !done;
+      }
+    });
+    el.querySelectorAll('.legend span').forEach(s => s.classList.toggle('on', seen.has(+s.dataset.s)));
+    const d = ease((t - 7.0) / 0.5);
+    const doc = el.querySelector('.docready');
+    doc.style.opacity = d; doc.style.transform = `translateY(${(1 - d) * 6}px)`;
+  },
+};
+
+const PCS = [{ x: 18, y: 22, n: 'Translator A' }, { x: 18, y: 78, n: 'Translator B' }, { x: 82, y: 22, n: 'Translator C' }, { x: 82, y: 78, n: 'Translator D' }];
+DEMOS.team = {
+  duration: 7,
+  html: frame('Shared rules', 'Team', `
+    <div class="team">
+      <svg class="links" viewBox="0 0 100 100" preserveAspectRatio="none">${PCS.map(p => `<path d="M50 50 L${p.x} ${p.y}" vector-effect="non-scaling-stroke"/>`).join('')}</svg>
+      <div class="node hub" style="left:50%; top:50%"><div class="pc"><svg><use href="#i-book"/></svg></div><b>Shared team rules</b>glossary · style · corrections</div>
+      ${PCS.map((p, i) => `<div class="node" data-i="${i}" style="left:${p.x}%; top:${p.y}%"><span class="ok"><svg><use href="#i-check" style="color:#fff"/></svg></span><div class="pc"><svg><use href="#i-pc"/></svg></div><b>${p.n}</b><span class="st">${i ? 'Up to date' : 'Saves a correction'}</span></div>`).join('')}
+      <div class="rule" id="rule0">appointment → <span class="k">ژوان</span></div>
+      ${[1, 2, 3].map(i => `<div class="rule" data-copy="${i}">appointment → <span class="k">ژوان</span></div>`).join('')}
+    </div>`),
+  render(t, el) {
+    const pos = (a, b, k) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
+    const hub = { x: 50, y: 50 };
+    const r0 = el.querySelector('#rule0');
+    const k0 = ease((t - 0.9) / 1.2);
+    const p0 = pos(PCS[0], hub, k0);
+    r0.style.left = p0.x + '%'; r0.style.top = (p0.y - (k0 < 1 ? 0 : 0)) + '%';
+    r0.style.opacity = t < 0.5 ? 0 : t < 2.3 ? clamp((t - 0.5) / 0.3) : clamp(1 - (t - 2.3) / 0.3);
+    el.querySelector('.node.hub').classList.toggle('glow', t > 2.1 && t < 3.6);
+    el.querySelector('.node[data-i="0"]').classList.toggle('glow', t > 0.3 && t < 1.2);
+    el.querySelectorAll('.rule[data-copy]').forEach(r => {
+      const i = +r.dataset.copy, k = ease((t - 2.6 - i * 0.12) / 1.2);
+      const p = pos(hub, PCS[i], k);
+      r.style.left = p.x + '%'; r.style.top = p.y + '%';
+      r.style.opacity = t < 2.5 ? 0 : t < 4.1 + i * 0.12 ? clamp((t - 2.5) / 0.3) : clamp(1 - (t - 4.1 - i * 0.12) / 0.3);
+    });
+    el.querySelectorAll('.node[data-i]').forEach(n => {
+      const i = +n.dataset.i, on = i === 0 ? t > 2.3 : t > 4.0 + i * 0.12;
+      const ok = n.querySelector('.ok');
+      ok.style.opacity = on ? 1 : 0; ok.style.transform = on ? 'scale(1)' : 'scale(.5)';
+      n.querySelector('.st').textContent = i === 0 ? (t > 2.3 ? 'Saved and shared' : 'Saves a correction') : (on ? 'New rule received' : 'Up to date');
+    });
+  },
+};
+
+function mount(name, host) {
+  const d = DEMOS[name];
+  host.innerHTML = d.html;
+  const el = host.firstElementChild;
+  d.setup && d.setup(el);
+  d.render(0, el);
+  return el;
+}
+
+const capture = params.get('capture');
+if (capture && DEMOS[capture]) {
+  document.body.classList.add('capture');
+  const el = mount(capture, $('captureStage'));
+  el.querySelector('.replay').remove();
+  window.seek = t => { DEMOS[capture].render(t, el); return t; };
+  window.demoDuration = DEMOS[capture].duration;
+} else {
+  document.querySelectorAll('[data-demo-host]').forEach(host => {
+    const name = host.dataset.demoHost, d = DEMOS[name], el = mount(name, host);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let start = null, visible = false, raf = 0;
+    const tick = now => {
+      if (start === null) start = now;
+      const t = (now - start) / 1000;
+      d.render(Math.min(t, d.duration), el);
+      if (t < d.duration + 2.5) raf = requestAnimationFrame(tick);
+      else if (visible) { start = null; raf = requestAnimationFrame(tick); }
+      else raf = 0;
+    };
+    const go = () => { cancelAnimationFrame(raf); start = null; raf = requestAnimationFrame(tick); };
+    el.querySelector('.replay').onclick = go;
+    if (reduced) { d.render(d.duration, el); return; }
+    new IntersectionObserver(es => es.forEach(e => {
+      visible = e.isIntersecting;
+      if (visible && !raf) go();
+    }), { threshold: 0.35 }).observe(el);
+  });
+}
+
+/* reveal on scroll */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 });
+document.querySelectorAll('.rv').forEach(x => io.observe(x));
+
+/* a first sample plays by itself */
+if (!capture) setTimeout(() => translate(0), 900);
+</script>
+</body>
+</html>
