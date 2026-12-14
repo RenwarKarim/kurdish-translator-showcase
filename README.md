@@ -26,7 +26,7 @@
   <a href="https://renwarkarim.github.io/kurdish-translator-showcase/">Website</a>
 </p>
 
-<p align="center"><sub>Current version: <!-- version -->1.6 (10 December 2026)<!-- /version --> · The source code is private. All texts in the pictures are made-up samples.</sub></p>
+<p align="center"><sub>Current version: <!-- version -->1.7 (14 December 2026)<!-- /version --> · The source code is private. All texts in the pictures are made-up samples.</sub></p>
 
 ---
 
