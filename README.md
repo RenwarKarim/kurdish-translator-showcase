@@ -26,7 +26,7 @@
   <a href="https://renwarkarim.github.io/kurdish-translator-showcase/">Website</a>
 </p>
 
-<p align="center"><sub>Current version: <!-- version -->1.7 (14 December 2026)<!-- /version --> · The source code is private. All texts in the pictures are made-up samples.</sub></p>
+<p align="center"><sub>Current version: <!-- version -->1.8 (16 December 2026)<!-- /version --> · The source code is private. All texts in the pictures are made-up samples.</sub></p>
 
 ---
 
@@ -45,7 +45,8 @@ warning in the CAT tool's quality checks. Kurdish Translator removes that work: 
 ## Translate
 
 **One paste in. One paste out.** Press Ctrl+V on the page: the language is detected, the translation streams in, and it is
-copied for the CAT tool. Several segments at once come back as numbered rows, with Copy next and a translation memory file.
+copied for the CAT tool. Kurdish typed in Latin letters, the way people write it on phones ("zor spas, choni?"), is
+understood too and comes out in English. Several segments at once come back as numbered rows, with Copy next and a translation memory file.
 
 <p align="center"><img src="images/demo.gif" alt="Demo: a segment is pasted, translated and copied; then several segments at once; then Kurdish to English" width="88%"></p>
 
